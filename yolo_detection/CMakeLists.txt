@@ -11,19 +11,19 @@ find_package(catkin REQUIRED COMPONENTS
   std_msgs
   sensor_msgs
   cv_bridge
+  vision_msgs
 )
 
-set(OpenCV_DIR "/usr/local/lib/cmake/opencv4")
 find_package(OpenCV REQUIRED)
 
 
 if(NOT OpenCV_FOUND)
-  message(FATAL_ERROR "OpenCV 4.10.0 not found!")
+  message(FATAL_ERROR "OpenCV not found!")
 endif()
 message(STATUS "OpenCV version: ${OpenCV_VERSION}")
 
 # ONNX Runtime
-set(ONNXRUNTIME_ROOT_DIR /usr/local/onnxruntime)
+set(ONNXRUNTIME_ROOT_DIR /usr/local/onnxruntime CACHE PATH "ONNX Runtime install prefix")
 find_library(ONNXRUNTIME_LIBRARY
   NAMES onnxruntime
   PATHS ${ONNXRUNTIME_ROOT_DIR}/lib
@@ -35,7 +35,7 @@ endif()
 
 # catkin_package
 catkin_package(
-  CATKIN_DEPENDS roscpp std_msgs sensor_msgs cv_bridge
+  CATKIN_DEPENDS roscpp std_msgs sensor_msgs cv_bridge vision_msgs
 )
 
 # Include dizinleri
@@ -52,4 +52,11 @@ target_link_libraries(yolov11_detection
   ${catkin_LIBRARIES}
   ${OpenCV_LIBRARIES}
   ${ONNXRUNTIME_LIBRARY}
+)
+
+install(TARGETS yolov11_detection
+  RUNTIME DESTINATION ${CATKIN_PACKAGE_BIN_DESTINATION}
+)
+install(DIRECTORY launch models
+  DESTINATION ${CATKIN_PACKAGE_SHARE_DESTINATION}
 )

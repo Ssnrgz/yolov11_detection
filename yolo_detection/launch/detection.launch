@@ -1,0 +1,17 @@
+<launch>
+  <arg name="image_topic" default="/camera/image_raw"/>
+  <arg name="model_path"/>
+  <arg name="labels_path" default="$(find yolo_detection)/models/etiket.txt"/>
+  <arg name="use_gpu" default="false"/>
+  <arg name="debug_window" default="true"/>
+  <arg name="min_confidence" default="0.5"/>
+
+  <node pkg="yolo_detection" type="yolov11_detection" name="sign_detector_node" output="screen">
+    <param name="image_topic" value="$(arg image_topic)"/>
+    <param name="model_path" value="$(arg model_path)"/>
+    <param name="labels_path" value="$(arg labels_path)"/>
+    <param name="use_gpu" value="$(arg use_gpu)"/>
+    <param name="enable_debug_window" value="$(arg debug_window)"/>
+    <param name="min_confidence" value="$(arg min_confidence)"/>
+  </node>
+</launch>

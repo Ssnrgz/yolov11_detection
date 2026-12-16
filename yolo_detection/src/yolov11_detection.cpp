@@ -1,5 +1,6 @@
 #include <ros/ros.h>
 #include <sensor_msgs/Image.h>
+#include <vision_msgs/Detection2DArray.h>
 #include <cv_bridge/cv_bridge.h>
 #include <opencv2/opencv.hpp>
 #include "tools/YOLO11.hpp"
@@ -20,6 +21,7 @@ public:
 
         detector_ = std::make_shared<YOLO11Detector>(model_path_, labels_path_, use_gpu_);
 
+        detections_pub_ = nh_.advertise<vision_msgs::Detection2DArray>("detections", 10);
         image_sub_ = nh_.subscribe(image_topic_, 10, &SignDetectorNode::imageCallback, this);
 
         if (enable_debug_window_) {
@@ -41,6 +43,7 @@ public:
 private:
     ros::NodeHandle nh_;
     ros::Subscriber image_sub_;
+    ros::Publisher detections_pub_;
     ros::Timer timer_;
     std::shared_ptr<YOLO11Detector> detector_;
     std::vector<std::string> trained_classes_;
@@ -51,15 +54,20 @@ private:
 
     std::string image_topic_, model_path_, labels_path_;
     bool use_gpu_, enable_debug_window_;
-    float min_confidence_;
+    float min_confidence_, iou_threshold_;
 
     void loadParameters() {
-        nh_.param<std::string>("image_topic", image_topic_, "kamera topiğinizi yazınız");
-        nh_.param<std::string>("model_path", model_path_, "paketi koyduğunuz dosya yolunu yazınız.../yolo_detection/models/.onnx");
-        nh_.param<std::string>("labels_path", labels_path_, "paketi koyduğunuz dosya yolunu yazınız...yolo_detection/models/.txt");
+        nh_.param<std::string>("image_topic", image_topic_, "/camera/image_raw");
+        nh_.param<std::string>("model_path", model_path_, "");
+        nh_.param<std::string>("labels_path", labels_path_, "");
         nh_.param<bool>("use_gpu", use_gpu_, true);
         nh_.param<bool>("enable_debug_window", enable_debug_window_, true);
         nh_.param<float>("min_confidence", min_confidence_, 0.5f);
+        nh_.param<float>("iou_threshold", iou_threshold_, 0.45f);
+
+        if (model_path_.empty() || labels_path_.empty()) {
+            throw std::invalid_argument("~model_path and ~labels_path must be set");
+        }
     }
 
     std::vector<std::string> loadClasses(const std::string& path) {
@@ -139,6 +147,25 @@ private:
         }
     }
 
+    void publishDetections(const std_msgs::Header& header, const std::vector<Detection>& detections) {
+        vision_msgs::Detection2DArray out;
+        out.header = header;
+        for (const auto& det : detections) {
+            vision_msgs::Detection2D d;
+            d.header = header;
+            d.bbox.center.x = det.box.x + det.box.width / 2.0;
+            d.bbox.center.y = det.box.y + det.box.height / 2.0;
+            d.bbox.size_x = det.box.width;
+            d.bbox.size_y = det.box.height;
+            vision_msgs::ObjectHypothesisWithPose hypothesis;
+            hypothesis.id = det.classId;
+            hypothesis.score = det.conf;
+            d.results.push_back(hypothesis);
+            out.detections.push_back(d);
+        }
+        detections_pub_.publish(out);
+    }
+
     void imageCallback(const sensor_msgs::ImageConstPtr& msg) {
         std::lock_guard<std::mutex> lock(mutex_);
         message_count_++;
@@ -153,7 +180,7 @@ private:
         }
         last_frame_time_ = current_time;
 
-        ROS_INFO("Received image #%d - Size: %dx%d, Encoding: %s --- FPS: %.2f", 
+        ROS_DEBUG("Received image #%d - Size: %dx%d, Encoding: %s --- FPS: %.2f", 
                  message_count_, msg->width, msg->height, msg->encoding.c_str(), fps);
 
         try {
@@ -196,30 +223,14 @@ private:
                     return;
             }
 
-            cv::Mat resized;
             try {
-                cv::resize(processed_frame, resized, cv::Size(720, 480));
-            } catch (const cv::Exception& e) {
-                ROS_ERROR("Resize failed: %s", e.what());
-                return;
-            }
-
-            // FPS yazısı (her karede sol üst köşe)
-            cv::putText(resized, cv::format("FPS: %.2f", fps),
-                        cv::Point(10, 25), cv::FONT_HERSHEY_SIMPLEX, 0.8,
-                        cv::Scalar(0, 255, 255), 2);
-
-            if (enable_debug_window_) {
-                cv::imshow("YOLO11 Filtered Detections", resized);
-                cv::waitKey(1);
-            }
-
-            try {
-                auto detections = detector_->detect(resized, min_confidence_, 0.9f);
+                // The detector letterboxes internally, so run it on the original frame:
+                // aspect ratio is preserved and boxes stay in source-image pixels.
+                auto detections = detector_->detect(processed_frame, min_confidence_, iou_threshold_);
 
                 std::vector<Detection> filtered;
                 for (const auto& det : detections) {
-                    if (det.classId >= 0 && det.classId < trained_classes_.size()) {
+                    if (det.classId >= 0 && static_cast<size_t>(det.classId) < trained_classes_.size()) {
                         const std::string& name = trained_classes_[det.classId];
                         if (allowed_classes_.count(name)) {
                             filtered.push_back(det);
@@ -227,12 +238,16 @@ private:
                     }
                 }
 
-                if (!filtered.empty()) {
-                    drawBoundingBoxMask(resized, filtered);
-                    if (enable_debug_window_) {
-                        cv::imshow("YOLO11 Filtered Detections", resized);
-                        cv::waitKey(1);
-                    }
+                // Published for every frame; an empty array means "nothing detected".
+                publishDetections(msg->header, filtered);
+
+                if (enable_debug_window_) {
+                    drawBoundingBoxMask(processed_frame, filtered);
+                    cv::putText(processed_frame, cv::format("FPS: %.2f", fps),
+                                cv::Point(10, 25), cv::FONT_HERSHEY_SIMPLEX, 0.8,
+                                cv::Scalar(0, 255, 255), 2);
+                    cv::imshow("YOLO11 Filtered Detections", processed_frame);
+                    cv::waitKey(1);
                 }
             } catch (const std::exception& e) {
                 ROS_ERROR("YOLO detection failed: %s", e.what());
@@ -257,7 +272,3 @@ int main(int argc, char** argv) {
     }
     return 0;
 }
-
-    return 0;
-}
-
