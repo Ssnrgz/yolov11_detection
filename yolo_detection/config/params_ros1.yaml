@@ -1,0 +1,14 @@
+# ROS 1 Noetic parameters (loaded into the node's private namespace by the launch file).
+# Same names and meaning as config/params_ros2.yaml.
+image_topic: /camera/image_raw
+image_transport: raw          # raw | compressed
+backend: auto                 # auto | onnxruntime | opencv  (auto prefers ONNX Runtime)
+use_gpu: false                # CUDA if the chosen runtime was built with it; falls back to CPU
+input_size: [640, 640]        # only used for models exported with a dynamic input shape
+num_threads: 0                # 0 = runtime default
+score_threshold: 0.5
+iou_threshold: 0.45
+max_detections: 100
+class_agnostic_nms: false
+allowed_classes: []           # e.g. [stop, yield]; empty = every class in the labels file
+show_window: false            # OpenCV window; keep false on headless robots

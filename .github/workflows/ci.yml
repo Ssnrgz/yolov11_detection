@@ -1,0 +1,69 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  core:
+    # ROS-independent core + unit tests, with and without ONNX Runtime.
+    name: core (onnxruntime=${{ matrix.ort }})
+    runs-on: ubuntu-22.04
+    strategy:
+      fail-fast: false
+      matrix:
+        ort: [false, true]
+    env:
+      ORT_VERSION: 1.20.1
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install dependencies
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends cmake g++ libopencv-dev libgtest-dev
+      - name: Fetch ONNX Runtime
+        if: matrix.ort
+        run: |
+          curl -sSL -o ort.tgz "https://github.com/microsoft/onnxruntime/releases/download/v${ORT_VERSION}/onnxruntime-linux-x64-${ORT_VERSION}.tgz"
+          tar xzf ort.tgz
+          echo "ONNXRUNTIME_ROOT=$PWD/onnxruntime-linux-x64-${ORT_VERSION}" >> "$GITHUB_ENV"
+      - name: Build
+        run: |
+          cmake -S yolo_detection -B build -DYOLO_STANDALONE=ON -DYOLO_WITH_ONNXRUNTIME=${{ matrix.ort }}
+          cmake --build build -j"$(nproc)"
+      - name: Test
+        run: ctest --test-dir build --output-on-failure
+
+  ros:
+    # Same package, built by catkin on Noetic and by colcon on Humble.
+    name: ROS ${{ matrix.distro }}
+    runs-on: ubuntu-latest
+    container: ros:${{ matrix.distro }}-ros-base
+    strategy:
+      fail-fast: false
+      matrix:
+        distro: [noetic, humble]
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: src/yolov11_detection
+      - name: Install dependencies (rosdep)
+        run: |
+          apt-get update
+          rosdep update --rosdistro ${{ matrix.distro }}
+          rosdep install --from-paths src --ignore-src -y --rosdistro ${{ matrix.distro }}
+      - name: Build and test (catkin)
+        if: matrix.distro == 'noetic'
+        run: |
+          source /opt/ros/noetic/setup.bash
+          catkin_make -DCMAKE_BUILD_TYPE=Release
+          catkin_make run_tests
+          catkin_test_results build/test_results
+      - name: Build and test (colcon)
+        if: matrix.distro == 'humble'
+        run: |
+          source /opt/ros/humble/setup.bash
+          colcon build --event-handlers console_cohesion+
+          colcon test --event-handlers console_cohesion+
+          colcon test-result --verbose

@@ -1,0 +1,18 @@
+# Model weights are large and usually private: keep them out of git.
+yolo_detection/models/*.onnx
+yolo_detection/models/*.pt
+yolo_detection/models/*.engine
+yolo_detection/models/labels.txt
+
+# Build outputs (catkin / colcon / plain CMake)
+build/
+devel/
+install/
+log/
+.catkin_tools/
+
+# Editors / OS
+.vscode/
+.idea/
+*.swp
+.DS_Store
