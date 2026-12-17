@@ -96,7 +96,8 @@ if(YOLO_BUILD_MODE STREQUAL "ros1")
   if(CATKIN_ENABLE_TESTING)
     catkin_add_gtest(yolo_detection_tests ${YOLO_TEST_SOURCES})
     if(TARGET yolo_detection_tests)  # catkin skips the target when gtest is missing
-      target_link_libraries(yolo_detection_tests yolo_detection_core)
+      # Unlike ament_add_gtest, catkin_add_gtest does not provide main().
+      target_link_libraries(yolo_detection_tests yolo_detection_core ${GTEST_MAIN_LIBRARIES})
       target_compile_definitions(yolo_detection_tests PRIVATE ${YOLO_TEST_DEFINITIONS})
     endif()
   endif()

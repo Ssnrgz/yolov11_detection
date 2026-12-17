@@ -16,7 +16,7 @@ jobs:
     env:
       ORT_VERSION: 1.20.1
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - name: Install dependencies
         run: sudo apt-get update && sudo apt-get install -y --no-install-recommends cmake g++ libopencv-dev libgtest-dev
       - name: Fetch ONNX Runtime
@@ -45,7 +45,7 @@ jobs:
       run:
         shell: bash
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           path: src/yolov11_detection
       - name: Install dependencies (rosdep)
