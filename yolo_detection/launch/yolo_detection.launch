@@ -1,0 +1,15 @@
+<?xml version="1.0"?>
+<!-- ROS 1 Noetic:  roslaunch yolo_detection yolo_detection.launch model_path:=... labels_path:=... -->
+<launch>
+  <arg name="model_path"  default="$(find yolo_detection)/models/model.onnx"/>
+  <arg name="labels_path" default="$(find yolo_detection)/models/labels.txt"/>
+  <arg name="image_topic" default="/camera/image_raw"/>
+  <arg name="params_file" default="$(find yolo_detection)/config/params_ros1.yaml"/>
+
+  <node pkg="yolo_detection" type="yolo_detection_node" name="yolo_detection" output="screen" required="true">
+    <rosparam command="load" file="$(arg params_file)"/>
+    <param name="model_path"  value="$(arg model_path)"/>
+    <param name="labels_path" value="$(arg labels_path)"/>
+    <param name="image_topic" value="$(arg image_topic)"/>
+  </node>
+</launch>
