@@ -1,0 +1,8 @@
+# One class name per line, in the SAME order as the model was trained
+# (the "names:" list of your dataset YAML). Lines starting with '#' are ignored.
+# Copy this file to labels.txt and edit it.
+stop
+yield
+no_entry
+speed_limit_30
+parking
