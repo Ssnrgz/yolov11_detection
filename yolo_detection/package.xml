@@ -9,7 +9,7 @@
     backends; publishes vision_msgs/Detection2DArray and an optional annotated image.
   </description>
   <maintainer email="svvlnrgz@gmail.com">Ssnrgz</maintainer>
-  <license>MIT</license>
+  <license>Proprietary</license>
   <url type="repository">https://github.com/Ssnrgz/yolov11_detection</url>
 
   <!-- Build system is selected by $ROS_VERSION (REP 149 conditional dependencies). -->

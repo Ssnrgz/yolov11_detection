@@ -1,4 +1,4 @@
-// Copyright (c) 2026 Ssnrgz. MIT License.
+// Copyright (c) 2026 Ssnrgz.
 //
 // Inference backends hide *how* the network runs (ONNX Runtime, OpenCV DNN, or a
 // fake in unit tests) behind one small interface, so the detector and the ROS

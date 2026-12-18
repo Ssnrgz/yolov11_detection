@@ -4,7 +4,6 @@
 ![ROS 1 Noetic](https://img.shields.io/badge/ROS%201-Noetic-22314E?logo=ros)
 ![ROS 2 Humble](https://img.shields.io/badge/ROS%202-Humble-22314E?logo=ros)
 ![C++17](https://img.shields.io/badge/C%2B%2B-17-00599C?logo=cplusplus)
-[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
 **Tek kaynak koddan hem ROS 1 Noetic hem ROS 2 Humble** için YOLO11 nesne tespiti.
 Kamera görüntüsünü alır, `vision_msgs/Detection2DArray` yayınlar; isteğe bağlı olarak kutuların
@@ -180,7 +179,3 @@ YOLO11 object detection for **ROS 1 Noetic and ROS 2 Humble from one source tree
   build. The plain build needs no ROS.
 - **CI:** Builds and tests the core with and without ONNX Runtime, the package on Noetic with
   catkin, and on Humble with colcon.
-
-## Lisans
-
-[MIT](LICENSE)

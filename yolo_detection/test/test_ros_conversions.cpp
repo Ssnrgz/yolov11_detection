@@ -1,4 +1,4 @@
-// Copyright (c) 2026 Ssnrgz. MIT License.
+// Copyright (c) 2026 Ssnrgz.
 //
 // The conversion templates must work with both vision_msgs layouts. These
 // stand-in structs mirror the generated message fields, so both code paths are
