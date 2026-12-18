@@ -1,4 +1,4 @@
-// Copyright (c) 2026 Ssnrgz. MIT License.
+// Copyright (c) 2026 Ssnrgz.
 //
 // ROS 2 (Humble) wrapper around yolo_detection::Detector, built as a component
 // so it can run in the same process as a camera driver (zero-copy intra-process).

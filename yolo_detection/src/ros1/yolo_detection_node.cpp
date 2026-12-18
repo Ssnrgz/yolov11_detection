@@ -1,4 +1,4 @@
-// Copyright (c) 2026 Ssnrgz. MIT License.
+// Copyright (c) 2026 Ssnrgz.
 //
 // ROS 1 (Noetic) wrapper around yolo_detection::Detector. Same parameters,
 // topics and behaviour as the ROS 2 node; only the middleware calls differ.

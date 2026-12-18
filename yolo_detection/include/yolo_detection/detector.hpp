@@ -1,4 +1,4 @@
-// Copyright (c) 2026 Ssnrgz. MIT License.
+// Copyright (c) 2026 Ssnrgz.
 //
 // High-level, ROS-independent detector: letterbox -> backend -> decode/NMS ->
 // class filter. Both the ROS 1 and the ROS 2 node are thin wrappers around it.
