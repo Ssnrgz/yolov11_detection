@@ -1,4 +1,4 @@
-// Copyright (c) 2026 Ssnrgz. MIT License.
+// Copyright (c) 2026 Ssnrgz.
 //
 // Detector tests with a fake backend: they exercise the full pipeline
 // (letterbox -> infer -> decode -> NMS -> unletterbox -> class filter)

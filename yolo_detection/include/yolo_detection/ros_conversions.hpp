@@ -1,4 +1,4 @@
-// Copyright (c) 2026 Ssnrgz. MIT License.
+// Copyright (c) 2026 Ssnrgz.
 //
 // Fill vision_msgs/Detection2DArray from core detections, for BOTH ROS 1 and ROS 2.
 //

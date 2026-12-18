@@ -1,4 +1,4 @@
-// Copyright (c) 2026 Ssnrgz. MIT License.
+// Copyright (c) 2026 Ssnrgz.
 //
 // Pure, ROS-independent pre/post-processing for YOLO11 detection models.
 // Everything here is deterministic and unit-tested (see test/).
