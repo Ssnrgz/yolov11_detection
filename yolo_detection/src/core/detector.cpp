@@ -1,4 +1,4 @@
-// Copyright (c) 2026 Ssnrgz. MIT License.
+// Copyright (c) 2026 Ssnrgz.
 #include "yolo_detection/detector.hpp"
 
 #include <algorithm>

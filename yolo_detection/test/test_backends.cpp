@@ -1,4 +1,4 @@
-// Copyright (c) 2026 Ssnrgz. MIT License.
+// Copyright (c) 2026 Ssnrgz.
 //
 // Runs every backend compiled into this build on a real (tiny, hand-made) ONNX
 // file: test/data/tiny_yolo.onnx, see test/make_tiny_onnx.py. Each of its 4 anchors

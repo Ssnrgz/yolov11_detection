@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# Copyright (c) 2026 Ssnrgz. MIT License.
+# Copyright (c) 2026 Ssnrgz.
 """Hand-encode a tiny ONNX model (no onnx package needed) for backend tests.
 
 Regenerate with:  python3 test/make_tiny_onnx.py test/data/tiny_yolo.onnx
